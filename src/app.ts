@@ -12,6 +12,7 @@ import { logController } from "./api/v1/logs/authorized/logs.authorized.controll
 import { reviewController } from "./api/v1/reviews/authorized/reviews.authorized.controller";
 import { reviewGuestController } from "./api/v1/reviews/guest/reviews.guest.controller";
 import { userController } from "./api/v1/users/authorized/users.authorized.controller";
+import { reportsAuthorizedController } from "./api/v1/reports/authorized/reports.authorized.controller";
 
 const configuredOrigins = (process.env.CORS_ORIGINS ?? "")
   .split(",")
@@ -45,6 +46,7 @@ export const app = new Elysia()
   .use(logController)
   .use(reviewGuestController)
   .use(reviewController)
-  .use(userController);
+  .use(userController)
+  .use(reportsAuthorizedController);
 
 export default app;
