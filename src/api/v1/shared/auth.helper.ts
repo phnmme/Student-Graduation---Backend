@@ -1,9 +1,8 @@
 // src/api/v1/shared/auth.helper.ts
 
 import { Context } from "elysia";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export type DecodedToken = {
   id: number;

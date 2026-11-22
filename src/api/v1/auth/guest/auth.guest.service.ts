@@ -1,8 +1,7 @@
 import type { Context } from "elysia";
 import { passwordUtil } from "../../../../utils/hash";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../../../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export class AuthGuestService {
   async login(

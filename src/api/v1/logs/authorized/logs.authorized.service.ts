@@ -1,10 +1,9 @@
 // src/api/v1/log/log.service.ts
 
 import { Context } from "elysia";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../../../../lib/prisma";
 import { requireAdmin } from "../../shared/auth.helper";
 
-const prisma = new PrismaClient();
 
 export class logService {
   // GET /api/v1/log/logs?search=&action=&userId=&page=&limit=

@@ -1,7 +1,7 @@
 import { Elysia, t } from "elysia";
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { prisma } from "../../../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export const reviewGuestController = new Elysia().group(
   "/api/v1/review/guest",

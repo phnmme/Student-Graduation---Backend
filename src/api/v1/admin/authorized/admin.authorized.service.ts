@@ -1,10 +1,10 @@
 // src/api/v1/admin/admin.authorized.service.ts
 
 import { Context } from "elysia";
-import { PrismaClient, Role } from "@prisma/client";
+import { Role } from "@prisma/client";
+import { prisma } from "../../../../lib/prisma";
 import { requireAdmin } from "../../shared/auth.helper";
 
-const prisma = new PrismaClient();
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
 

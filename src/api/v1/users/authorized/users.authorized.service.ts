@@ -2,10 +2,9 @@
 
 import type { Context } from "elysia";
 import { randomInt } from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../../../../lib/prisma";
 import { requireAdmin } from "../../shared/auth.helper";
 
-const prisma = new PrismaClient();
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 

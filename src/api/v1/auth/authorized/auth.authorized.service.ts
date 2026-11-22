@@ -1,9 +1,8 @@
 //src\api\v1\auth\authorized\auth.authorized.service.ts
 
 import { Context } from "elysia";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../../../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export class authAuthorizedService {
   async getMe(jwt: any, set: Context["set"], headers: Context["headers"]) {

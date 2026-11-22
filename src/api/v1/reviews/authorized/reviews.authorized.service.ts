@@ -1,10 +1,10 @@
 // src/api/v1/review/reviews.authorized.service.ts
 
 import { Context } from "elysia";
-import { PrismaClient, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import { prisma } from "../../../../lib/prisma";
 import { requireAdmin, requireAuth } from "../../shared/auth.helper";
 
-const prisma = new PrismaClient();
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 

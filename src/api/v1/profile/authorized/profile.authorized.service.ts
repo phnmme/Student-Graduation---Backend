@@ -1,7 +1,6 @@
 import { Context } from "elysia";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../../../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export class profileAuthorizedService {
   private async getUserId(jwt: any, headers: Context["headers"]) {
