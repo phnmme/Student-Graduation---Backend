@@ -62,7 +62,7 @@ export class statisticsGuestService {
         }))
         .sort((a, b) => a.year - b.year);
 
-      const PROGRAM_DURATION = 3;
+      const PROGRAM_DURATION = 4;
 
       const gradStatusMap = new Map<
         number,

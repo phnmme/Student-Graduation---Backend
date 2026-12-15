@@ -6,7 +6,7 @@ export class studentsGuestService {
   async getAllYear() {
     const years = await prisma.studentProfile.findMany({
       select: { gradYear: true },
-      where: { gradYear: { not: null } },
+      where: { gradYear: { not: null }, disclosureConsent: true },
       distinct: ["gradYear"],
       orderBy: { gradYear: "desc" },
     });
@@ -24,31 +24,21 @@ export class studentsGuestService {
   async getAllStudentsGrouped() {
     const years = await prisma.studentProfile.findMany({
       select: { gradYear: true },
-      where: { gradYear: { not: null } },
+      where: { gradYear: { not: null }, disclosureConsent: true },
       distinct: ["gradYear"],
       orderBy: { gradYear: "desc" },
     });
 
     const gradYears = years.map((y) => y.gradYear!);
 
-    const counts = await prisma.studentProfile.groupBy({
-      by: ["gradYear"],
-      _count: { gradYear: true },
-    });
-
-    const countMap = counts.reduce((acc, item) => {
-      acc[item.gradYear!] = item._count.gradYear;
-      return acc;
-    }, {} as Record<number, number>);
-
     const groups = await Promise.all(
       gradYears.map(async (y) => {
         const total = await prisma.studentProfile.count({
-          where: { gradYear: y },
+          where: { gradYear: y, disclosureConsent: true },
         });
 
         const students = await prisma.studentProfile.findMany({
-          where: { gradYear: y },
+          where: { gradYear: y, disclosureConsent: true },
           take: 10,
           orderBy: { updatedAt: "desc" },
           select: {
@@ -60,6 +50,19 @@ export class studentsGuestService {
             entryYear: true,
             gradYear: true,
             jobField: true,
+            companyName: true,
+            user: { select: { email: true } },
+            employmentHistory: {
+              select: {
+                id: true,
+                jobTitle: true,
+                companyName: true,
+                startYear: true,
+                endYear: true,
+                description: true,
+              },
+              orderBy: [{ startYear: "desc" }, { createdAt: "desc" }],
+            },
           },
         });
 
@@ -82,6 +85,7 @@ export class studentsGuestService {
   async getStudentByYear(year: number, search = "", skip = 0, limit = 10) {
     const where: Prisma.StudentProfileWhereInput = {
       gradYear: year,
+      disclosureConsent: true,
       ...(search && {
         OR: [
           {
@@ -138,6 +142,19 @@ export class studentsGuestService {
         entryYear: true,
         gradYear: true,
         jobField: true,
+        companyName: true,
+        user: { select: { email: true } },
+        employmentHistory: {
+          select: {
+            id: true,
+            jobTitle: true,
+            companyName: true,
+            startYear: true,
+            endYear: true,
+            description: true,
+          },
+          orderBy: [{ startYear: "desc" }, { createdAt: "desc" }],
+        },
       },
     });
 

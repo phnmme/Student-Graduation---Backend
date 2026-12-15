@@ -29,6 +29,7 @@ export const authGuestController = new Elysia()
         lastNameTh: t.String({ minLength: 1, maxLength: 100 }),
         phoneNumber: t.String({ minLength: 3, maxLength: 30 }),
         entryYear: t.Number({ minimum: 2000, maximum: 3000 }),
+        disclosureConsent: t.Optional(t.Boolean()),
       }),
     });
 

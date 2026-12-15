@@ -36,6 +36,8 @@ model StudentProfile {
   updatedAt           DateTime           @updatedAt
   continued_from_coop Boolean            @default(false)
   employment_sector   EmploymentSector?
+  disclosureConsent   Boolean            @default(false)
+  disclosureConsentAt DateTime?
   user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   employmentHistory   EmploymentHistory[]
 }

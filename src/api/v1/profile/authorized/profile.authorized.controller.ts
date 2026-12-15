@@ -25,6 +25,7 @@ export const profileAuthorizedController = new Elysia()
         jobField: t.Optional(t.String()),
         companyName: t.Optional(t.Union([t.String({ maxLength: 150 }), t.Null()])),
         jobStartYear: t.Optional(t.Union([t.Number({ minimum: 1900, maximum: 3000 }), t.Null()])),
+        disclosureConsent: t.Optional(t.Boolean()),
         continuedFromCoop: t.Optional(t.Boolean()),
         employmentSector: t.Optional(t.Union([
           t.Literal("PRIVATE"),

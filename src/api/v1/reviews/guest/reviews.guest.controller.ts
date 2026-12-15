@@ -44,6 +44,11 @@ export const reviewGuestController = new Elysia().group(
                 jobField: true,
                 category: true,
                 createdAt: true,
+                user: {
+                  select: {
+                    profile: { select: { studentCode: true } },
+                  },
+                },
               },
               orderBy: { createdAt: "desc" },
               skip: (page - 1) * limit,
@@ -55,7 +60,9 @@ export const reviewGuestController = new Elysia().group(
             message: "รีวิวที่ได้รับการอนุมัติ",
             data: reviews.map((review) => ({
               ...review,
-              authorName: "ศิษย์เก่า IPTM",
+              authorName: /^\d{2}/.test(review.user?.profile?.studentCode ?? "")
+                ? `ศิษย์เก่าปี ${(review.user?.profile?.studentCode ?? "").slice(0, 2)}`
+                : "ศิษย์เก่า IPTM",
             })),
             pagination: {
               total,

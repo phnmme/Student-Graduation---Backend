@@ -78,6 +78,7 @@ export class AuthGuestService {
       lastNameTh: string;
       phoneNumber: string;
       entryYear: number;
+      disclosureConsent?: boolean;
     },
     set: Context["set"]
   ) {
@@ -90,6 +91,7 @@ export class AuthGuestService {
       lastNameTh,
       phoneNumber,
       entryYear,
+      disclosureConsent = false,
     } = body;
 
     if (password !== confirmPassword) {
@@ -128,6 +130,8 @@ export class AuthGuestService {
             department: "การจัดการเทคโนโลยีสารการผลิตและสารสนเทศ",
             entryYear: entryYear,
             jobField: "ไม่ระบุ",
+            disclosureConsent,
+            disclosureConsentAt: disclosureConsent ? new Date() : null,
           },
         },
       },

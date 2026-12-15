@@ -160,7 +160,7 @@ export class ReportsAuthorizedService {
           employed: 0, employmentUnknown: 0, coopEmployed: 0,
         };
         row.graduates = Number(row.graduates) + 1;
-        if (p.gradYear <= p.entryYear + 3) row.onTime = Number(row.onTime) + 1;
+        if (p.gradYear <= p.entryYear + 4) row.onTime = Number(row.onTime) + 1;
         else row.late = Number(row.late) + 1;
         if (this.hasEmploymentEvidence(p)) row.employed = Number(row.employed) + 1;
         else row.employmentUnknown = Number(row.employmentUnknown) + 1;
@@ -236,7 +236,7 @@ export class ReportsAuthorizedService {
     });
 
     const rows = profiles.map((p) => {
-      const onTime = p.gradYear !== null && p.gradYear <= p.entryYear + 3;
+      const onTime = p.gradYear !== null && p.gradYear <= p.entryYear + 4;
       const employed = this.hasEmploymentEvidence(p);
       const base: ReportRow = {
         studentCode: p.studentCode,

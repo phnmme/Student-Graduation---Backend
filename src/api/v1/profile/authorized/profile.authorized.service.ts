@@ -52,6 +52,7 @@ export class profileAuthorizedService {
       jobField?: string;
       companyName?: string | null;
       jobStartYear?: number | null;
+      disclosureConsent?: boolean;
       continuedFromCoop?: boolean;
       employmentSector?: "PRIVATE" | "GOVERNMENT" | "STATE_ENTERPRISE" | "SELF_EMPLOYED" | null;
       continued_from_coop?: boolean;
@@ -74,23 +75,39 @@ export class profileAuthorizedService {
         ? body.employmentSector
         : body.employment_sector;
 
-      // Automatically preserve the previous job title whenever it changes.
-      if (body.jobField !== undefined) {
-        const profile = await prisma.studentProfile.findUnique({
-          where: { userId },
-          select: { id: true, jobField: true, companyName: true, jobStartYear: true },
-        });
-        const previousJob = profile?.jobField?.trim();
-        const nextJob = body.jobField.trim();
+      // Preserve the previous company/job details whenever any employment field changes.
+      const currentProfile = await prisma.studentProfile.findUnique({
+        where: { userId },
+        select: { id: true, jobField: true, companyName: true, jobStartYear: true },
+      });
 
-        if (profile && previousJob && previousJob !== nextJob) {
+      if (currentProfile) {
+        const nextJobTitle = body.jobField === undefined
+          ? currentProfile.jobField
+          : body.jobField.trim() || null;
+        const nextCompanyName = body.companyName === undefined
+          ? currentProfile.companyName
+          : body.companyName?.trim() || null;
+        const nextStartYear = body.jobStartYear === undefined
+          ? currentProfile.jobStartYear
+          : body.jobStartYear ?? null;
+
+        const hasPreviousEmployment = Boolean(
+          currentProfile.jobField?.trim() || currentProfile.companyName?.trim()
+        );
+        const employmentChanged =
+          currentProfile.jobField !== nextJobTitle ||
+          currentProfile.companyName !== nextCompanyName ||
+          currentProfile.jobStartYear !== nextStartYear;
+
+        if (hasPreviousEmployment && employmentChanged) {
           await prisma.employmentHistory.create({
             data: {
-              profileId: profile.id,
-              jobTitle: previousJob,
-              companyName: profile.companyName,
-              startYear: profile.jobStartYear,
-              description: "บันทึกอัตโนมัติเมื่อมีการเปลี่ยนตำแหน่งงาน",
+              profileId: currentProfile.id,
+              jobTitle: currentProfile.jobField?.trim() || "ไม่ระบุ",
+              companyName: currentProfile.companyName,
+              startYear: currentProfile.jobStartYear,
+              description: "บันทึกประวัติเดิมอัตโนมัติเมื่อมีการเปลี่ยนข้อมูลการทำงาน",
             },
           });
         }
@@ -107,6 +124,12 @@ export class profileAuthorizedService {
           jobField: body.jobField === undefined ? undefined : (body.jobField.trim() || null),
           companyName: body.companyName === undefined ? undefined : (body.companyName?.trim() || null),
           jobStartYear: body.jobStartYear === undefined ? undefined : (body.jobStartYear ?? null),
+          disclosureConsent: body.disclosureConsent ?? undefined,
+          disclosureConsentAt: body.disclosureConsent === undefined
+            ? undefined
+            : body.disclosureConsent
+              ? new Date()
+              : null,
           continued_from_coop: continued ?? undefined,
           employment_sector: sector === undefined ? undefined : sector,
         },
@@ -137,17 +160,32 @@ export class profileAuthorizedService {
         set.status = 404;
         return { message: "ไม่พบโปรไฟล์นักศึกษา" };
       }
-      const job = await prisma.employmentHistory.create({
-        data: {
-          profileId: profile.id,
-          jobTitle: body.jobTitle.trim(),
-          companyName: body.companyName.trim(),
-          startYear: body.startYear,
-          description: body.description?.trim() || null,
-        },
+      // Save the history row and synchronize the profile's current employment
+      // so the profile header and summary show the newly added job immediately.
+      const job = await prisma.$transaction(async (tx) => {
+        const created = await tx.employmentHistory.create({
+          data: {
+            profileId: profile.id,
+            jobTitle: body.jobTitle.trim(),
+            companyName: body.companyName.trim(),
+            startYear: body.startYear,
+            description: body.description?.trim() || null,
+          },
+        });
+
+        await tx.studentProfile.update({
+          where: { id: profile.id },
+          data: {
+            jobField: body.jobTitle.trim(),
+            companyName: body.companyName.trim(),
+            jobStartYear: body.startYear,
+          },
+        });
+
+        return created;
       });
       set.status = 201;
-      return { message: "เพิ่มประวัติงานสำเร็จ", data: job };
+      return { message: "เพิ่มประวัติงานสำเร็จและอัปเดตข้อมูลโปรไฟล์แล้ว", data: job };
     } catch (error) {
       console.error("addJobHistory error:", error);
       set.status = 400;
